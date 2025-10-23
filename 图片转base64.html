@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片转base64</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        label, button {
+            cursor: pointer;
+            background-color: #3498db;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+            border: none;
+            font-size: 16px;
+        }
+
+        label:hover, button:hover {
+            background-color: #2980b9;
+        }
+
+        #fileNameDisplay {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        #textInput {
+            padding: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        #imageViewer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+
+        #viewerImage {
+            max-width: 70%;
+            max-height: 70%;
+        }
+
+        #closeViewer {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>图片转base64</h1>
+    <label onclick="imageInput.click()">选择图片</label>
+    <input type="file" id="imageInput" accept="image/*" onchange="displayFileName()" style="display: none;">
+
+    <br>
+    <span id="fileNameDisplay">未选择文件</span>
+    <br>
+    <input type="text" id="textInput" placeholder="输入要加密的文字">
+    
+    <div class="button-group">
+        <button onclick="encryptAndView()">加密并查看图片</button>
+        <button onclick="decryptAndView()">解密并查看图片</button>
+    </div>
+
+    <!-- 图片展示框 -->
+    <div id="imageViewer" onclick="closeViewer()">
+        <img id="viewerImage" src="" alt="查看的图片">
+        <span id="closeViewer">&times;</span>
+    </div>
+
+    <script>
+        var imageInput = document.getElementById('imageInput');
+        var textInput = document.getElementById('textInput');
+        var viewerImage = document.getElementById('viewerImage');
+        var imageViewer = document.getElementById('imageViewer');
+        var fileNameDisplay = document.getElementById('fileNameDisplay');
+
+        var encryptAndView = function() {
+            var file = imageInput.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var base64String = e.target.result.split(',')[1];
+                    viewerImage.src = 'data:image/png;base64,' + base64String;
+                    openViewer();
+                    copyToClipboard(base64String);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert("请选择图片。");
+            }
+        };
+
+        var decryptAndView = function() {
+            var base64String = textInput.value;
+            if (base64String.trim() === "") {
+                alert("请输入要解密的内容。");
+            } else {
+                viewerImage.src = 'data:image/png;base64,' + base64String;
+                openViewer();
+            }
+        };
+
+        var copyToClipboard = function(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert("已复制到剪贴板！");
+            }).catch(function(err) {
+                console.error('无法复制到剪贴板：', err);
+            });
+        };
+
+        var openViewer = function() {
+            imageViewer.style.display = 'flex';
+        };
+
+        var closeViewer = function() {
+            viewerImage.src = '';
+            imageViewer.style.display = 'none';
+            reset();
+        };
+
+        var reset = function() {
+            imageInput.value = '';
+            textInput.value = '';
+            fileNameDisplay.innerText = '未选择文件';
+        };
+
+        var displayFileName = function() {
+            var file = imageInput.files[0];
+            if (file) {
+                fileNameDisplay.innerText = '已选择图片：' + file.name;
+            } else {
+                fileNameDisplay.innerText = '未选择文件';
+            }
+        };
+    </script>
+</body>
+</html>

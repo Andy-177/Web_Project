@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>字符串模糊器</title>
+<style>
+  /* 样式用于美化界面 */
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+    text-align: center;
+    padding-top: 50px;
+  }
+  
+  h2 {
+    color: #333;
+  }
+
+  textarea {
+    width: 80%;
+    height: 150px;
+    padding: 10px;
+    font-size: 16px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    resize: vertical; /* 允许垂直滚动 */
+  }
+
+  label {
+    margin-right: 10px;
+  }
+
+  .button-group {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center; /* 居中对齐按钮 */
+  }
+
+  .button-group button {
+    padding: 14px 30px; /* 调整按钮的大小 */
+    font-size: 16px;
+    background-color: #4caf50;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 0 10px; /* 添加一些水平间距 */
+  }
+
+  .button-group button:hover {
+    background-color: #45a049;
+  }
+
+  #encryptedText {
+    margin-top: 20px;
+    font-size: 18px;
+    color: #777;
+  }
+</style>
+</head>
+<body>
+
+<h2>字符串模糊器</h2>
+
+<!-- 输入框和按钮 -->
+<textarea id="inputText" placeholder="在此输入要加密的文本"></textarea>
+<div class="button-group">
+  <button onclick="encryptText()" style="padding: 14px 40px;">模糊</button>
+  <button onclick="decryptText()" style="padding: 14px 40px;">去模糊</button>
+</div>
+<div class="button-group">
+  <button onclick="copyText()" style="padding: 10px 20px;">复制</button>
+  <button onclick="clearAll()" style="padding: 10px 20px;">清空</button>
+</div>
+
+<!-- 显示加密文本的区域 -->
+<div id="encryptedText"></div>
+
+<script>
+// 模糊函数
+function encryptText() {
+  var inputText = document.getElementById("inputText").value; // 获取输入文本
+  var encryptedText = ""; // 存储模糊后的文本
+
+  // 遍历每个字符，并添加模糊效果
+  for (var i = 0; i < inputText.length; i++) {
+    encryptedText += inputText[i] + "҉̅"; // 添加特殊字符来模拟模糊效果
+  }
+
+  document.getElementById("encryptedText").innerText = encryptedText; // 在页面上显示模糊后的文本
+}
+
+// 去模糊函数
+function decryptText() {
+  var inputText = document.getElementById("inputText").value; // 获取输入文本
+  var decryptedText = ""; // 存储去模糊后的文本
+
+  // 去除模糊效果
+  decryptedText = inputText.replaceAll("҉̅", ""); 
+
+  document.getElementById("encryptedText").innerText = decryptedText; // 在页面上显示去模糊后的文本
+}
+
+// 复制函数
+function copyText() {
+  var encryptedText = document.getElementById("encryptedText").innerText; // 获取加密后的文本
+  var tempInput = document.createElement("textarea"); // 创建一个临时文本框
+  document.body.appendChild(tempInput); // 将临时文本框添加到页面中
+  tempInput.value = encryptedText; // 设置临时文本框的值为加密后的文本
+  tempInput.select(); // 选中临时文本框中的文本
+  document.execCommand("copy"); // 执行复制命令
+  document.body.removeChild(tempInput); // 移除临时文本框
+  document.getElementById("encryptedText").innerText = ""; // 清空加密文本
+  alert("已复制加密文本到剪贴板");
+}
+
+// 清空函数
+function clearAll() {
+  document.getElementById("inputText").value = ""; // 清空输入框
+  document.getElementById("encryptedText").innerText = ""; // 清空输出框
+}
+</script>
+
+</body>
+</html>
